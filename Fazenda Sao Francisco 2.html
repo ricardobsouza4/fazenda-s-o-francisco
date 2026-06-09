@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Fazenda São Francisco</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --verde: #1c4a30;
+  --verde2: #2a6b45;
+  --verde3: #3d8c5f;
+  --ouro: #c8873b;
+  --ouro2: #e8a855;
+  --creme: #f7f2e8;
+  --creme2: #ede5d4;
+  --marrom: #3d2b1a;
+  --cinza: #8a7a6a;
+  --branco: #fff;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Source Sans 3',sans-serif; background:var(--creme); color:var(--marrom); min-height:100vh; }
+
+/* ── TOPO ── */
+.topo {
+  background: var(--verde);
+  padding: 18px 18px 0;
+  position: sticky; top: 0; z-index: 50;
+}
+.topo-inner { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+.logo-text { font-family:'Playfair Display',serif; font-size:20px; color:#fff; line-height:1.1; }
+.logo-sub { font-size:10px; letter-spacing:3px; color:rgba(255,255,255,.5); text-transform:uppercase; margin-top:2px; }
+.btn-novo-lote {
+  background: var(--ouro); color:#fff; border:none; border-radius:20px;
+  padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer;
+  font-family:'Source Sans 3',sans-serif;
+}
+.btn-novo-lote:active { opacity:.8; }
+.nav { display:flex; gap:2px; }
+.nav-btn {
+  flex:1; padding:9px 4px; border:none; background:transparent;
+  font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+  color:rgba(255,255,255,.55); cursor:pointer; border-bottom:3px solid transparent;
+  font-family:'Source Sans 3',sans-serif; transition:all .2s;
+}
+.nav-btn.ativo { color:#fff; border-bottom-color:var(--ouro); }
+
+/* ── CONTEÚDO ── */
+.pg { display:none; padding:16px; }
+.pg.ativa { display:block; }
+
+/* ── LISTA DE LOTES ── */
+.lote-card {
+  background:#fff; border-radius:14px; margin-bottom:12px;
+  box-shadow: 0 2px 12px rgba(28,74,48,.08);
+  overflow:hidden; cursor:pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.lote-card:active { transform:scale(.98); }
+.lote-header {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 16px 10px; border-bottom:1px solid var(--creme2);
+}
+.lote-nome { font-family:'Playfair Display',serif; font-size:17px; color:var(--verde); }
+.lote-tipo {
+  font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  padding:3px 10px; border-radius:20px;
+}
+.tipo-compra { background:#d8f3dc; color:#1a6b3a; }
+.tipo-venda  { background:#fde8e8; color:#9b2226; }
+.tipo-manejo { background:#ede7f6; color:#5a3ea7; }
+.lote-stats {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  padding:10px 16px 14px;
+}
+.ls-item { text-align:center; }
+.ls-val { font-size:16px; font-weight:700; color:var(--verde2); }
+.ls-val.ouro { color:var(--ouro); }
+.ls-lab { font-size:9px; letter-spacing:1px; color:var(--cinza); text-transform:uppercase; margin-top:1px; }
+.lote-footer { padding:8px 16px; background:var(--creme); display:flex; justify-content:space-between; align-items:center; }
+.lote-data { font-size:11px; color:var(--cinza); }
+.btn-del-lote { background:none; border:none; color:#ccc; font-size:16px; cursor:pointer; padding:2px 6px; }
+.btn-del-lote:active { color:#e63946; }
+
+.empty-state {
+  text-align:center; padding:60px 20px;
+  font-size:14px; color:var(--cinza); line-height:2;
+}
+.empty-icon { font-size:48px; margin-bottom:12px; }
+
+/* ── DETALHE DO LOTE ── */
+.detail-topo {
+  background:var(--verde); color:#fff;
+  padding:16px 16px 20px; margin:-16px -16px 16px;
+}
+.detail-back { background:none; border:none; color:rgba(255,255,255,.7); font-size:14px; cursor:pointer; margin-bottom:10px; font-family:'Source Sans 3',sans-serif; }
+.detail-back:active { color:#fff; }
+.detail-nome { font-family:'Playfair Display',serif; font-size:22px; }
+.detail-meta { font-size:12px; opacity:.6; margin-top:3px; }
+.resumo-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;
+}
+.res-card {
+  background:#fff; border-radius:12px; padding:14px;
+  box-shadow:0 1px 6px rgba(28,74,48,.07);
+}
+.res-val { font-size:22px; font-weight:700; color:var(--verde2); font-family:'Playfair Display',serif; }
+.res-val.ouro { color:var(--ouro); }
+.res-lab { font-size:10px; letter-spacing:1px; color:var(--cinza); text-transform:uppercase; margin-top:3px; }
+.res-card.destaque {
+  grid-column:1/-1;
+  background:var(--verde);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.res-card.destaque .res-val { color:var(--ouro2); font-size:26px; }
+.res-card.destaque .res-lab { color:rgba(255,255,255,.6); }
+
+/* BARRA DISTRIBUIÇÃO */
+.dist-section { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 6px rgba(28,74,48,.07); }
+.dist-title { font-size:12px; font-weight:700; letter-spacing:1px; color:var(--cinza); text-transform:uppercase; margin-bottom:10px; }
+.dist-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:12px; }
+.dist-label { width:70px; color:var(--cinza); }
+.dist-bar-wrap { flex:1; height:8px; background:var(--creme2); border-radius:4px; overflow:hidden; }
+.dist-bar-fill { height:100%; border-radius:4px; background:var(--verde3); transition:width .4s; }
+.dist-count { width:28px; text-align:right; font-weight:700; color:var(--verde2); }
+
+/* LISTA ANIMAIS */
+.sec-header { display:flex; justify-content:space-between; align-items:center; margin:16px 0 10px; }
+.sec-title { font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--cinza); }
+.btn-add-animal {
+  background:var(--ouro); color:#fff; border:none; border-radius:20px;
+  padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer;
+  font-family:'Source Sans 3',sans-serif;
+}
+.animal-card {
+  background:#fff; border-radius:10px; margin-bottom:8px;
+  padding:12px 42px 12px 14px; position:relative;
+  box-shadow:0 1px 4px rgba(28,74,48,.06);
+  display:flex; align-items:center; gap:14px;
+}
+.animal-num {
+  background:var(--verde); color:var(--ouro2);
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; flex-shrink:0;
+}
+.animal-body { flex:1; }
+.animal-peso { font-size:20px; font-weight:700; color:var(--verde2); line-height:1; }
+.animal-info { font-size:12px; color:var(--cinza); margin-top:3px; }
+.animal-bar-wrap { width:100%; height:4px; background:var(--creme2); border-radius:2px; margin-top:6px; }
+.animal-bar { height:100%; border-radius:2px; background:var(--verde3); }
+.animal-valor { font-size:13px; font-weight:700; color:var(--ouro); text-align:right; flex-shrink:0; }
+.btn-del-animal { position:absolute; top:10px; right:8px; background:none; border:none; color:#ddd; font-size:18px; cursor:pointer; }
+.btn-del-animal:active { color:#e63946; }
+
+/* ── FORMULÁRIOS ── */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:200; display:flex; align-items:flex-end; }
+.sheet { background:#fff; border-radius:20px 20px 0 0; padding:20px 20px 36px; width:100%; max-height:92vh; overflow-y:auto; }
+.sheet-handle { width:36px; height:4px; background:#e0d8cc; border-radius:2px; margin:0 auto 18px; }
+.sheet-title { font-family:'Playfair Display',serif; font-size:19px; color:var(--verde); margin-bottom:18px; }
+.fg { margin-bottom:14px; }
+.fl { font-size:11px; font-weight:700; letter-spacing:1px; color:var(--cinza); text-transform:uppercase; display:block; margin-bottom:5px; }
+.fi, .fs {
+  width:100%; padding:12px 14px; border:1.5px solid var(--creme2);
+  border-radius:10px; font-size:16px; font-family:'Source Sans 3',sans-serif;
+  color:var(--marrom); outline:none; background:#fff;
+}
+.fi:focus, .fs:focus { border-color:var(--verde2); }
+.frow { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.frow3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.btn-salvar {
+  width:100%; background:var(--verde); color:#fff; border:none;
+  border-radius:12px; padding:15px; font-size:16px; font-weight:700;
+  cursor:pointer; margin-top:8px; font-family:'Source Sans 3',sans-serif;
+}
+.btn-salvar:active { opacity:.85; }
+.btn-cancelar {
+  width:100%; background:transparent; color:var(--cinza);
+  border:1px solid var(--creme2); border-radius:12px;
+  padding:12px; font-size:14px; cursor:pointer; margin-top:8px;
+  font-family:'Source Sans 3',sans-serif;
+}
+
+/* CONFIRM */
+.confirm-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:300; display:flex; align-items:center; justify-content:center; padding:24px; }
+.confirm-box { background:#fff; border-radius:16px; padding:26px; max-width:300px; width:100%; text-align:center; }
+.confirm-box h3 { font-family:'Playfair Display',serif; color:var(--verde); margin-bottom:8px; }
+.confirm-box p { font-size:13px; color:var(--cinza); margin-bottom:22px; line-height:1.6; }
+.confirm-btns { display:flex; gap:10px; }
+.btn-cd { flex:1; background:#e63946; color:#fff; border:none; border-radius:10px; padding:13px; font-size:15px; font-weight:700; cursor:pointer; font-family:'Source Sans 3',sans-serif; }
+.btn-cn { flex:1; background:var(--creme); color:var(--cinza); border:none; border-radius:10px; padding:13px; font-size:15px; cursor:pointer; font-family:'Source Sans 3',sans-serif; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+  background:var(--verde); color:#fff; padding:12px 24px;
+  border-radius:30px; font-size:14px; font-weight:700;
+  box-shadow:0 4px 24px rgba(0,0,0,.2); z-index:999; pointer-events:none;
+  white-space:nowrap;
+}
+
+/* ── HISTÓRICO ── */
+.hist-filtro { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+.hf-btn { padding:7px 14px; border:1.5px solid var(--creme2); border-radius:20px; background:#fff; font-size:12px; font-weight:700; cursor:pointer; color:var(--cinza); font-family:'Source Sans 3',sans-serif; }
+.hf-btn.sel { background:var(--verde); color:#fff; border-color:var(--verde); }
+</style>
+</head>
+<body>
+
+<!-- TOPO FIXO -->
+<div class="topo">
+  <div class="topo-inner">
+    <div>
+      <div class="logo-text">Fazenda São Francisco</div>
+      <div class="logo-sub">Gestão de Rebanho</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="btnSync" onclick="carregarDoSheets()" title="Sincronizar com Google Sheets" style="background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:20px;padding:8px 12px;font-size:16px;cursor:pointer;">☁️</button>
+      <button class="btn-novo-lote" id="btnNovoLote" onclick="abrirNovoLote()">+ Novo Lote</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn ativo" onclick="irPg('pg-lotes',this)">🐄 Lotes</button>
+    <button class="nav-btn" onclick="irPg('pg-historico',this)">📊 Histórico</button>
+  </div>
+</div>
+
+<!-- PG: LOTES -->
+<div class="pg ativa" id="pg-lotes">
+  <div id="listaLotes"></div>
+</div>
+
+<!-- PG: DETALHE -->
+<div class="pg" id="pg-detalhe">
+  <div class="detail-topo">
+    <button class="detail-back" onclick="voltarLotes()">← Voltar</button>
+    <div class="detail-nome" id="d-nome"></div>
+    <div class="detail-meta" id="d-meta"></div>
+  </div>
+  <div id="d-resumo"></div>
+  <div class="sec-header">
+    <div class="sec-title">Animais do Lote</div>
+    <button class="btn-add-animal" onclick="abrirAddAnimal()">+ Animal</button>
+  </div>
+  <div id="d-animais"></div>
+</div>
+
+<!-- PG: HISTÓRICO -->
+<div class="pg" id="pg-historico">
+  <div class="hist-filtro" id="histFiltro"></div>
+  <div id="histConteudo"></div>
+</div>
+
+<!-- FORM: NOVO LOTE -->
+<div class="overlay" id="ovNovoLote" style="display:none">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Criar Novo Lote</div>
+    <div class="fg">
+      <label class="fl">Nome do Lote</label>
+      <input class="fi" id="nl-nome" placeholder="Ex: Lote Nelore Maio, Compra Fazenda X..." />
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Tipo</label>
+        <select class="fs" id="nl-tipo" onchange="atualizarLabelPreco()">
+          <option value="compra">Compra</option>
+          <option value="venda">Venda</option>
+          <option value="manejo">Manejo</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Data</label>
+        <input class="fi" id="nl-data" type="date" />
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Raça Principal</label>
+        <select class="fs" id="nl-raca">
+          <option>Nelore</option><option>Angus</option><option>Brahman</option>
+          <option>Girolando</option><option>Gir</option><option>Senepol</option>
+          <option>Tabapuã</option><option>Hereford</option><option>Charolês</option>
+          <option>Brangus</option><option>Mestiço</option><option>Misto</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl" id="nl-preco-label">Preço (R$/kg)</label>
+        <input class="fi" id="nl-preco" type="number" step="0.01" placeholder="15,10" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="fg" id="nl-rendimento-wrap" style="display:none">
+      <label class="fl">Rendimento de Carcaça (%)</label>
+      <input class="fi" id="nl-rendimento" type="number" step="0.1" placeholder="Ex: 52,5" inputmode="decimal" />
+      <div style="font-size:11px;color:#8a7a6a;margin-top:4px">Usado para calcular arrobas: peso × rendimento% ÷ 15</div>
+    </div>
+    <div class="fg">
+      <label class="fl">Fazenda / Procedência</label>
+      <input class="fi" id="nl-fazenda" placeholder="Nome da fazenda de origem..." />
+    </div>
+    <div class="fg">
+      <label class="fl">Observações</label>
+      <input class="fi" id="nl-obs" placeholder="Opcional..." />
+    </div>
+    <button class="btn-salvar" onclick="salvarNovoLote()">✅ Criar Lote</button>
+    <button class="btn-cancelar" onclick="fechar('ovNovoLote')">Cancelar</button>
+  </div>
+</div>
+
+<!-- FORM: ADICIONAR ANIMAL -->
+<div class="overlay" id="ovAddAnimal" style="display:none">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="aa-titulo">Adicionar Animal</div>
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Peso (kg) *</label>
+        <input class="fi" id="aa-peso" type="number" placeholder="0" inputmode="decimal" />
+      </div>
+      <div class="fg">
+        <label class="fl">Idade</label>
+        <input class="fi" id="aa-idade" placeholder="Ex: 18m, 2a" />
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Sexo</label>
+        <select class="fs" id="aa-sexo">
+          <option>Macho</option><option>Fêmea</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Raça</label>
+        <select class="fs" id="aa-raca">
+          <option>— mesma do lote —</option>
+          <option>Nelore</option><option>Angus</option><option>Brahman</option>
+          <option>Girolando</option><option>Gir</option><option>Senepol</option>
+          <option>Tabapuã</option><option>Hereford</option><option>Charolês</option>
+          <option>Brangus</option><option>Mestiço</option><option>Outro</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Identificação (brinco / nº)</label>
+      <input class="fi" id="aa-id" placeholder="Opcional — Ex: #042, Boi Pintado..." />
+    </div>
+    <div class="fg">
+      <label class="fl">Observação</label>
+      <input class="fi" id="aa-obs" placeholder="Opcional — Ex: prenha, manca..." />
+    </div>
+    <button class="btn-salvar" onclick="salvarAnimal()">✅ Salvar Animal</button>
+    <button class="btn-cancelar" onclick="fechar('ovAddAnimal')">Cancelar</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="ovConfirm" style="display:none">
+  <div class="confirm-box">
+    <h3 id="cfTitle">Excluir?</h3>
+    <p id="cfMsg">Essa ação não pode ser desfeita.</p>
+    <div class="confirm-btns">
+      <button class="btn-cd" onclick="confirmarAcao()">Excluir</button>
+      <button class="btn-cn" onclick="fechar('ovConfirm')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+// ── STORAGE ────────────────────────────────────────────────────────────────
+const KEY = "fsf_lotes_v1";
+let db = [];
+try { const r = localStorage.getItem(KEY); if (r) db = JSON.parse(r); } catch {}
+
+// FIX: sdb() definida UMA única vez, sem redefinição posterior
+function sdb() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+  sincronizarSilencioso();
+}
+
+let loteSelecionado = null;
+let pendingAction = null;
+let histFiltro = "todos";
+
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function hoje() { return new Date().toISOString().split("T")[0]; }
+function fmtData(d) { if (!d) return ""; const [y,m,dia]=d.split("-"); return `${dia}/${m}/${y}`; }
+function fmt(v,dec=2) { return Number(v).toLocaleString("pt-BR",{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function toast(msg,ms=2200) {
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.style.display="block";
+  clearTimeout(el._t); el._t=setTimeout(()=>el.style.display="none",ms);
+}
+function fechar(id) { document.getElementById(id).style.display="none"; }
+
+// ── NAVEGAÇÃO ──────────────────────────────────────────────────────────────
+function irPg(id, btn) {
+  document.querySelectorAll(".pg").forEach(p=>p.classList.remove("ativa"));
+  document.getElementById(id).classList.add("ativa");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("ativo"));
+  if (btn) btn.classList.add("ativo");
+  document.getElementById("btnNovoLote").style.display = id==="pg-detalhe"?"none":"block";
+  if (id==="pg-historico") renderHistorico();
+}
+
+function voltarLotes() {
+  loteSelecionado = null;
+  irPg("pg-lotes", document.querySelector(".nav-btn"));
+  renderLotes();
+}
+
+// ── LOTES ──────────────────────────────────────────────────────────────────
+function renderLotes() {
+  const el = document.getElementById("listaLotes");
+  if (db.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🐂</div>Nenhum lote criado ainda.<br>Toque em <strong>+ Novo Lote</strong> para começar.</div>`;
+    return;
+  }
+  el.innerHTML = db.slice().reverse().map(l => {
+    const n = l.animais.length;
+    const pesoTotal = l.animais.reduce((s,a)=>s+(a.peso||0),0);
+    const media = n ? pesoTotal/n : 0;
+    const valor = l.tipo === "venda" ? (pesoTotal/15)*(l.preco||0) : pesoTotal*(l.preco||0);
+    const tipoCls = {compra:"tipo-compra",venda:"tipo-venda",manejo:"tipo-manejo"}[l.tipo]||"tipo-compra";
+    const tipoLabel = {compra:"Compra",venda:"Venda",manejo:"Manejo"}[l.tipo]||l.tipo;
+    return `
+      <div class="lote-card" onclick="abrirDetalhe('${l.id}')">
+        <div class="lote-header">
+          <div class="lote-nome">${l.nome}</div>
+          <span class="lote-tipo ${tipoCls}">${tipoLabel}</span>
+        </div>
+        <div class="lote-stats">
+          <div class="ls-item"><div class="ls-val">${n}</div><div class="ls-lab">Animais</div></div>
+          <div class="ls-item"><div class="ls-val">${pesoTotal>0?pesoTotal.toLocaleString("pt-BR"):"—"}</div><div class="ls-lab">Peso kg</div></div>
+          <div class="ls-item"><div class="ls-val">${media>0?fmt(media,0):"—"}</div><div class="ls-lab">Média kg</div></div>
+          <div class="ls-item"><div class="ls-val ouro">${valor>0?"R$"+fmt(valor,0):"—"}</div><div class="ls-lab">Valor</div></div>
+        </div>
+        <div class="lote-footer">
+          <div class="lote-data">📅 ${fmtData(l.data)} · ${l.raca}${l.fazenda?" · "+l.fazenda:""}</div>
+          <button class="btn-del-lote" onclick="event.stopPropagation();pedirDelLote('${l.id}')">✕</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ── NOVO LOTE ──────────────────────────────────────────────────────────────
+function atualizarLabelPreco() {
+  const tipo = document.getElementById("nl-tipo").value;
+  const label = document.getElementById("nl-preco-label");
+  const input = document.getElementById("nl-preco");
+  const rendWrap = document.getElementById("nl-rendimento-wrap");
+  if (tipo === "venda") {
+    label.textContent = "Preço (R$/@)";
+    input.placeholder = "Ex: 345,00";
+    rendWrap.style.display = "block";
+  } else {
+    label.textContent = "Preço (R$/kg)";
+    input.placeholder = "Ex: 15,10";
+    rendWrap.style.display = "none";
+  }
+}
+
+function abrirNovoLote() {
+  document.getElementById("nl-data").value = hoje();
+  document.getElementById("nl-nome").value = "";
+  document.getElementById("nl-fazenda").value = "";
+  document.getElementById("nl-obs").value = "";
+  document.getElementById("nl-preco").value = "";
+  document.getElementById("nl-rendimento").value = "";
+  document.getElementById("nl-tipo").value = "compra";
+  atualizarLabelPreco();
+  document.getElementById("ovNovoLote").style.display = "flex";
+  setTimeout(()=>document.getElementById("nl-nome").focus(),120);
+}
+
+function salvarNovoLote() {
+  const nome = document.getElementById("nl-nome").value.trim();
+  if (!nome) { toast("⚠️ Dê um nome ao lote"); return; }
+  // FIX: cria objeto lote com array animais NOVO e independente
+  const novoId = uid();
+  const lote = {
+    id: novoId,
+    nome,
+    tipo: document.getElementById("nl-tipo").value,
+    data: document.getElementById("nl-data").value,
+    raca: document.getElementById("nl-raca").value,
+    preco: parseFloat(document.getElementById("nl-preco").value)||0,
+    rendimento: parseFloat(document.getElementById("nl-rendimento").value)||52.5,
+    fazenda: document.getElementById("nl-fazenda").value.trim(),
+    obs: document.getElementById("nl-obs").value.trim(),
+    animais: [],  // array sempre novo, nunca referência compartilhada
+  };
+  db.push(lote);
+  sdb();
+  fechar("ovNovoLote");
+  toast("✅ Lote criado!");
+  renderLotes();
+  // FIX: usa novoId capturado, não depende de estado global
+  abrirDetalhe(novoId);
+}
+
+// ── DETALHE ────────────────────────────────────────────────────────────────
+function abrirDetalhe(id) {
+  // FIX: define loteSelecionado ANTES de chamar irPg e renderDetalhe
+  loteSelecionado = id;
+  irPg("pg-detalhe");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("ativo"));
+  renderDetalhe();
+}
+
+function renderDetalhe() {
+  // FIX: busca lote pelo id salvo em loteSelecionado
+  const lote = db.find(l=>l.id===loteSelecionado);
+  if (!lote) { voltarLotes(); return; }
+
+  const ani = lote.animais;
+  const n = ani.length;
+  const pesoTotal = ani.reduce((s,a)=>s+(a.peso||0),0);
+  const media = n ? pesoTotal/n : 0;
+  const max = n ? Math.max(...ani.map(a=>a.peso||0)) : 0;
+  const min = n ? Math.min(...ani.map(a=>a.peso||0)) : 0;
+  const ARROBA_KG = 15;
+  const isVenda = lote.tipo === "venda";
+  const rendimento = (lote.rendimento || 52.5) / 100;
+  const calcValor = (pesoKg) => isVenda
+    ? (pesoKg * rendimento / ARROBA_KG) * (lote.preco||0)
+    : pesoKg * (lote.preco||0);
+  const calcArrobas = (pesoKg) => pesoKg * rendimento / ARROBA_KG;
+
+  const valor = calcValor(pesoTotal);
+  const vlrMedio = n ? valor/n : 0;
+  const arrobasTotal = calcArrobas(pesoTotal);
+  const mediaArrobas = n ? calcArrobas(media) : 0;
+
+  document.getElementById("d-nome").textContent = lote.nome;
+  document.getElementById("d-meta").textContent =
+    `${({compra:"Compra",venda:"Venda",manejo:"Manejo"}[lote.tipo]||lote.tipo)} · ${lote.raca}` +
+    (lote.fazenda ? ` · ${lote.fazenda}` : "") +
+    (lote.data ? ` · ${fmtData(lote.data)}` : "");
+
+  const precoLabel = isVenda ? `R$ ${lote.preco>0?fmt(lote.preco,2):"-"}/@` : `R$ ${lote.preco>0?fmt(lote.preco,2):"-"}/kg`;
+  const precoSub = isVenda ? `${lote.rendimento||52.5}% rendimento · ${n>0?fmt(arrobasTotal,1):"—"}@ total` : "preço negociado";
+  let resumo = `
+    <div class="resumo-grid">
+      <div class="res-card destaque">
+        <div><div class="res-val ouro">R$ ${n>0?fmt(valor):"—"}</div><div class="res-lab" style="color:rgba(255,255,255,.6)">Valor Total do Lote</div></div>
+        <div style="text-align:right"><div style="font-size:13px;color:rgba(255,255,255,.5)">${precoLabel}</div><div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:2px">${precoSub}</div></div>
+      </div>
+      <div class="res-card"><div class="res-val">${n}</div><div class="res-lab">Animais</div></div>
+      <div class="res-card"><div class="res-val">${pesoTotal>0?pesoTotal.toLocaleString("pt-BR")+"kg":"—"}</div><div class="res-lab">Peso Total</div></div>
+      ${isVenda ? `<div class="res-card"><div class="res-val">${arrobasTotal>0?fmt(arrobasTotal,1)+"@":"—"}</div><div class="res-lab">Total em Arrobas</div></div>` : ""}
+      <div class="res-card"><div class="res-val">${media>0?fmt(media,1)+"kg":"—"}</div><div class="res-lab">Média por Animal</div></div>
+      ${isVenda ? `<div class="res-card"><div class="res-val">${mediaArrobas>0?fmt(mediaArrobas,1)+"@":"—"}</div><div class="res-lab">Média em Arrobas</div></div>` : ""}
+      <div class="res-card"><div class="res-val ouro">${vlrMedio>0?"R$ "+fmt(vlrMedio):"—"}</div><div class="res-lab">Valor Médio/Cabeça</div></div>
+      <div class="res-card"><div class="res-val">${max>0?max+"kg":"—"}</div><div class="res-lab">Mais Pesado</div></div>
+      <div class="res-card"><div class="res-val">${min>0?min+"kg":"—"}</div><div class="res-lab">Mais Leve</div></div>
+    </div>
+  `;
+
+  if (n > 0) {
+    const faixas = [
+      {label:"< 200kg", fn:p=>p<200},
+      {label:"200–249", fn:p=>p>=200&&p<250},
+      {label:"250–299", fn:p=>p>=250&&p<300},
+      {label:"≥ 300kg", fn:p=>p>=300},
+    ];
+    resumo += `<div class="dist-section"><div class="dist-title">Distribuição de Peso</div>`;
+    faixas.forEach(f=>{
+      const cnt = ani.filter(a=>f.fn(a.peso||0)).length;
+      const pct = n>0 ? Math.round((cnt/n)*100) : 0;
+      resumo += `<div class="dist-row">
+        <div class="dist-label">${f.label}</div>
+        <div class="dist-bar-wrap"><div class="dist-bar-fill" style="width:${pct}%"></div></div>
+        <div class="dist-count">${cnt}</div>
+      </div>`;
+    });
+    resumo += `</div>`;
+  }
+
+  document.getElementById("d-resumo").innerHTML = resumo;
+  document.getElementById("aa-titulo").textContent = `Animal ${n+1} — ${lote.nome}`;
+
+  if (n === 0) {
+    document.getElementById("d-animais").innerHTML = `<div class="empty-state" style="padding:30px 10px">Nenhum animal ainda.<br>Toque em <strong>+ Animal</strong> para iniciar a pesagem.</div>`;
+  } else {
+    const maxBar = max || 1;
+    document.getElementById("d-animais").innerHTML = ani.map((a,i)=>{
+      const raca = a.raca && a.raca !== "— mesma do lote —" ? a.raca : lote.raca;
+      const val = calcValor(a.peso||0);
+      const arrobasAnimal = isVenda ? calcArrobas(a.peso||0) : 0;
+      const pct = Math.round(((a.peso||0)/maxBar)*100);
+      return `
+        <div class="animal-card">
+          <button class="btn-del-animal" onclick="pedirDelAnimal('${lote.id}','${a.id}')">✕</button>
+          <div class="animal-num">${i+1}</div>
+          <div class="animal-body">
+            <div class="animal-peso">${a.peso} kg${isVenda?` <span style="font-size:13px;color:#8a7a6a;font-weight:400">· ${fmt(arrobasAnimal,1)}@</span>`:""}</div>
+            <div class="animal-info">${raca} · ${a.sexo}${a.idade?" · "+a.idade:""}${a.ident?" · "+a.ident:""}${a.obs?" · "+a.obs:""}</div>
+            <div class="animal-bar-wrap"><div class="animal-bar" style="width:${pct}%"></div></div>
+          </div>
+          <div class="animal-valor">${val>0?"R$ "+fmt(val):"—"}</div>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+// ── ADD ANIMAL ─────────────────────────────────────────────────────────────
+function abrirAddAnimal() {
+  ["aa-peso","aa-idade","aa-id","aa-obs"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("aa-sexo").value="Macho";
+  document.getElementById("aa-raca").value="— mesma do lote —";
+  document.getElementById("ovAddAnimal").style.display="flex";
+  setTimeout(()=>document.getElementById("aa-peso").focus(),120);
+}
+
+function salvarAnimal() {
+  const peso = parseFloat(document.getElementById("aa-peso").value);
+  if (!peso || peso<=0) { toast("⚠️ Informe o peso"); return; }
+  // FIX: busca o lote pelo id fixo em loteSelecionado
+  const lote = db.find(l=>l.id===loteSelecionado);
+  if (!lote) { toast("⚠️ Lote não encontrado"); return; }
+  // FIX: garante que animais é sempre um array próprio do lote
+  if (!Array.isArray(lote.animais)) lote.animais = [];
+  lote.animais.push({
+    id: uid(),
+    peso,
+    sexo: document.getElementById("aa-sexo").value,
+    raca: document.getElementById("aa-raca").value,
+    idade: document.getElementById("aa-idade").value.trim(),
+    ident: document.getElementById("aa-id").value.trim(),
+    obs: document.getElementById("aa-obs").value.trim(),
+  });
+  sdb();
+  fechar("ovAddAnimal");
+  toast(`✅ Animal ${lote.animais.length} salvo!`);
+  renderDetalhe();
+  // reabre form para pesagem em sequência
+  setTimeout(()=>{
+    abrirAddAnimal();
+    const n = lote.animais.length;
+    document.getElementById("aa-titulo").textContent = `Animal ${n+1} — ${lote.nome}`;
+  }, 700);
+}
+
+// ── DELETE ─────────────────────────────────────────────────────────────────
+function pedirDelLote(id) {
+  const l = db.find(x=>x.id===id);
+  document.getElementById("cfTitle").textContent = "Excluir Lote?";
+  document.getElementById("cfMsg").textContent = `"${l?.nome}" e todos os ${l?.animais.length||0} animais serão removidos.`;
+  pendingAction = ()=>{ db=db.filter(x=>x.id!==id); sdb(); fechar("ovConfirm"); toast("🗑️ Lote excluído"); renderLotes(); };
+  document.getElementById("ovConfirm").style.display="flex";
+}
+function pedirDelAnimal(lotId, anId) {
+  document.getElementById("cfTitle").textContent = "Excluir Animal?";
+  document.getElementById("cfMsg").textContent = "Esse registro será removido do lote.";
+  pendingAction = ()=>{
+    const l=db.find(x=>x.id===lotId);
+    if(l) l.animais=l.animais.filter(a=>a.id!==anId);
+    sdb(); fechar("ovConfirm"); toast("🗑️ Animal excluído"); renderDetalhe();
+  };
+  document.getElementById("ovConfirm").style.display="flex";
+}
+function confirmarAcao() { if(pendingAction){ pendingAction(); pendingAction=null; } }
+
+// ── HISTÓRICO ─────────────────────────────────────────────────────────────
+function renderHistorico() {
+  const tipos = ["todos","compra","venda","manejo"];
+  document.getElementById("histFiltro").innerHTML = tipos.map(t=>`
+    <button class="hf-btn ${histFiltro===t?"sel":""}" onclick="histFiltro='${t}';renderHistorico()">
+      ${t==="todos"?"Todos":t.charAt(0).toUpperCase()+t.slice(1)+"s"}
+    </button>
+  `).join("");
+
+  const lista = db.filter(l=>histFiltro==="todos"||l.tipo===histFiltro);
+  if (lista.length===0) {
+    document.getElementById("histConteudo").innerHTML=`<div class="empty-state"><div class="empty-icon">📊</div>Nenhum lote ${histFiltro==="todos"?"":"de "+histFiltro} encontrado.</div>`;
+    return;
+  }
+
+  const totAni = lista.reduce((s,l)=>s+l.animais.length,0);
+  const totPeso = lista.reduce((s,l)=>s+l.animais.reduce((ss,a)=>ss+(a.peso||0),0),0);
+  const totValor = lista.reduce((s,l)=>{
+    const pt=l.animais.reduce((ss,a)=>ss+(a.peso||0),0);
+    return s + (l.tipo==="venda" ? (pt/15)*(l.preco||0) : pt*(l.preco||0));
+  },0);
+
+  let h = `
+    <div class="resumo-grid" style="margin-bottom:16px">
+      <div class="res-card"><div class="res-val">${lista.length}</div><div class="res-lab">Lotes</div></div>
+      <div class="res-card"><div class="res-val">${totAni}</div><div class="res-lab">Animais</div></div>
+      <div class="res-card"><div class="res-val">${totPeso.toLocaleString("pt-BR")} kg</div><div class="res-lab">Peso Total</div></div>
+      <div class="res-card"><div class="res-val ouro">R$ ${fmt(totValor,0)}</div><div class="res-lab">Valor Total</div></div>
+    </div>
+  `;
+
+  lista.slice().sort((a,b)=>b.data>a.data?1:-1).forEach(l=>{
+    const n=l.animais.length;
+    const pt=l.animais.reduce((s,a)=>s+(a.peso||0),0);
+    const vt = l.tipo==="venda" ? (pt/15)*(l.preco||0) : pt*(l.preco||0);
+    const tipoCls={compra:"tipo-compra",venda:"tipo-venda",manejo:"tipo-manejo"}[l.tipo]||"tipo-compra";
+    h += `
+      <div class="lote-card" onclick="abrirDetalhe('${l.id}')">
+        <div class="lote-header">
+          <div class="lote-nome">${l.nome}</div>
+          <span class="lote-tipo ${tipoCls}">${{compra:"Compra",venda:"Venda",manejo:"Manejo"}[l.tipo]||l.tipo}</span>
+        </div>
+        <div class="lote-stats">
+          <div class="ls-item"><div class="ls-val">${n}</div><div class="ls-lab">Animais</div></div>
+          <div class="ls-item"><div class="ls-val">${pt>0?pt.toLocaleString("pt-BR"):"—"}</div><div class="ls-lab">Peso kg</div></div>
+          <div class="ls-item"><div class="ls-val">${n>0?fmt(pt/n,0):"—"}</div><div class="ls-lab">Média kg</div></div>
+          <div class="ls-item"><div class="ls-val ouro">${vt>0?"R$"+fmt(vt,0):"—"}</div><div class="ls-lab">Valor</div></div>
+        </div>
+        <div class="lote-footer"><div class="lote-data">📅 ${fmtData(l.data)} · ${l.raca}</div></div>
+      </div>
+    `;
+  });
+  document.getElementById("histConteudo").innerHTML=h;
+}
+
+// ── GOOGLE SHEETS SYNC ───────────────────────────────────────────────────
+const GS_URL = "https://script.google.com/macros/s/AKfycbxY2kcoifSPH_haPb9vkoo3JZENb8LVosU-9zBoO2XtMo3mbMzwn1dxzgOuxWHrrk0ZWw/exec";
+
+// FIX: sincronização silenciosa — não recarrega dados do Sheets automaticamente
+// Só salva, nunca sobrescreve o db local com dados remotos sem o usuário pedir
+async function sincronizarSilencioso() {
+  try {
+    await fetch(GS_URL, {
+      method: "POST",
+      headers: {"Content-Type":"text/plain"},
+      body: JSON.stringify({action:"salvarLotes", lotes:db}),
+    });
+  } catch(e) {
+    // silencioso — falha de rede não interrompe o usuário
+  }
+}
+
+// Botão ☁️ — carrega manualmente do Sheets quando o usuário pede
+async function carregarDoSheets() {
+  document.getElementById("btnSync").textContent = "⏳";
+  try {
+    const resp = await fetch(GS_URL+"?t="+Date.now());
+    const data = await resp.json();
+    if (data.ok && data.lotes && data.lotes.length > 0) {
+      db = data.lotes;
+      sdb();
+      renderLotes();
+      toast("☁️ Dados atualizados do Sheets!");
+    } else {
+      toast("📋 Nenhum dado no Sheets ainda");
+    }
+  } catch(e) {
+    toast("⚠️ Sem conexão");
+  }
+  document.getElementById("btnSync").textContent = "☁️";
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+renderLotes();
+</script>
+</body>
+</html>
